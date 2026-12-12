@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Leo_Libas.Core/Leo_Libas.Core.csproj" />
+  <Project Path="Leo_Libas.Model/Leo_Libas.Model.csproj" />
+  <Project Path="Leo_Libas/Leo_Libas.csproj" />
+</Solution>
