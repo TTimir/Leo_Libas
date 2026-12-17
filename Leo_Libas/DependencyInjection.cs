@@ -19,6 +19,7 @@ namespace Leo_Libas.Extensions
             }).AddJsonOptions(options =>
             {
                 options.JsonSerializerOptions.PropertyNamingPolicy = null;
+                options.JsonSerializerOptions.Converters.Add(new UtcDateTimeConverter());
             });
 
             AddAuthorization(services);
@@ -71,6 +72,8 @@ namespace Leo_Libas.Extensions
             services.AddSingleton<IAccountManager, AccountManager>();
             services.AddSingleton<IUserManager, UserManager>();
             services.AddSingleton<IProductManager, ProductManager>();
+            services.AddSingleton<ICategoryManager, CategoryManager>();
+            services.AddSingleton<IHomeSectionManager, HomeSectionManager>();
         }
     }
 }

@@ -89,6 +89,8 @@ namespace Leo_Libas.Model
             public int Status { get; set; }
             [SqlParameter(Name = "stProductDetails")]
             public string ProductDetailsJson { get; set; }
+            [SqlParameter(Name = "stCategoryIdsJson")]
+            public string CategoryIdsJson { get; set; }
         }
 
         [SqlProcedure(Name = SpName.Delete_Saree)]
@@ -101,5 +103,121 @@ namespace Leo_Libas.Model
             [SqlParameter(Name = "inProductId")]
             public int Product_ID { get; set; }
         }
+
+        [SqlProcedure(Name = SpName.Get_Category_List)]
+        public class SP_Get_Category_List
+        {
+            [SqlParameter(Name = "inAdminID")]
+            public int Admin_ID { get; set; }
+        }
+
+        [SqlProcedure(Name = SpName.Add_Update_Category)]
+        public class SP_Add_Update_Category
+        {
+            [SqlParameter(Name = "inAdminID")]
+            public int Admin_ID { get; set; }
+            [SqlParameter(Name = "inCategoryId", IsOutput = true)]
+            public int Category_ID { get; set; }
+            [SqlParameter(Name = "inParentCategoryId")]
+            public int ParentCategory_ID { get; set; }
+            [SqlParameter(Name = "stCategoryName")]
+            public string Category_Name { get; set; }
+            [SqlParameter(Name = "stDescription")]
+            public string Description { get; set; }
+            [SqlParameter(Name = "inDisplayOrder")]
+            public int DisplayOrder { get; set; }
+            [SqlParameter(Name = "inIsActive")]
+            public bool IsActive { get; set; }
+            [SqlParameter(Name = "inIsDraft")]
+            public bool IsDraft { get; set; }
+        }
+
+        [SqlProcedure(Name = SpName.Delete_Category)]
+        public class SP_Delete_Category
+        {
+            [SqlParameter(Name = "inReturnValue", IsOutput = true)]
+            public int ReturnValue { get; set; }
+            [SqlParameter(Name = "inAdminID")]
+            public int Admin_ID { get; set; }
+            [SqlParameter(Name = "inCategoryId")]
+            public int Category_ID { get; set; }
+        }
+
+        [SqlProcedure(Name = SpName.Get_Home_Section_List)]
+        public class SP_Get_Home_Section_List
+        {
+            [SqlParameter(Name = "inAdminID")]
+            public int Admin_ID { get; set; }
+        }
+
+        [SqlProcedure(Name = SpName.Add_Update_Home_Section)]
+        public class SP_Add_Update_Home_Section
+        {
+            [SqlParameter(Name = "inAdminID")]
+            public int Admin_ID { get; set; }
+            [SqlParameter(Name = "inSectionId", IsOutput = true)]
+            public int Section_ID { get; set; }
+            [SqlParameter(Name = "stSectionName")]
+            public string SectionName { get; set; }
+            [SqlParameter(Name = "stSectionKey")]
+            public string SectionKey { get; set; }
+            [SqlParameter(Name = "stDescription")]
+            public string Description { get; set; }
+            [SqlParameter(Name = "inDisplayOrder")]
+            public int DisplayOrder { get; set; }
+            [SqlParameter(Name = "inProductLimit")]
+            public int ProductLimit { get; set; }
+            [SqlParameter(Name = "inIsActive")]
+            public bool IsActive { get; set; }
+            [SqlParameter(Name = "inIsDraft")]
+            public bool IsDraft { get; set; }
+        }
+
+        [SqlProcedure(Name = SpName.Delete_Home_Section)]
+        public class SP_Delete_Home_Section
+        {
+            [SqlParameter(Name = "inReturnValue", IsOutput = true)]
+            public int ReturnValue { get; set; }
+            [SqlParameter(Name = "inAdminID")]
+            public int Admin_ID { get; set; }
+            [SqlParameter(Name = "inSectionId")]
+            public int Section_ID { get; set; }
+        }
+
+        [SqlProcedure(Name = SpName.Get_Home_Section_Product_List)]
+        public class SP_Get_Home_Section_Product_List
+        {
+            [SqlParameter(Name = "inAdminID")]
+            public int Admin_ID { get; set; }
+        }
+
+        [SqlProcedure(Name = SpName.Add_Update_Home_Section_Product)]
+        public class SP_Add_Update_Home_Section_Product
+        {
+            [SqlParameter(Name = "inAdminID")]
+            public int Admin_ID { get; set; }
+            [SqlParameter(Name = "inID", IsOutput = true)]
+            public int ID { get; set; }
+            [SqlParameter(Name = "inSectionId")]
+            public int Section_ID { get; set; }
+            [SqlParameter(Name = "inProductId")]
+            public int Product_ID { get; set; }
+            [SqlParameter(Name = "inDisplayOrder")]
+            public int DisplayOrder { get; set; }
+            [SqlParameter(Name = "inIsActive")]
+            public bool IsActive { get; set; }
+        }
+
+        [SqlProcedure(Name = SpName.Delete_Home_Section_Product)]
+        public class SP_Delete_Home_Section_Product
+        {
+            [SqlParameter(Name = "inReturnValue", IsOutput = true)]
+            public int ReturnValue { get; set; }
+            [SqlParameter(Name = "inAdminID")]
+            public int Admin_ID { get; set; }
+            [SqlParameter(Name = "inID")]
+            public int ID { get; set; }
+        }
+
     }
 }

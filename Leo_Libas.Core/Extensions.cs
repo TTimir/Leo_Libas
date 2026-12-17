@@ -264,6 +264,11 @@ namespace Leo_Libas.Core
         }
         public static object? To(this object value, Type type)
         {
+            var underlyingType = Nullable.GetUnderlyingType(type);
+            if (underlyingType != null)
+            {
+                return value == null || value == DBNull.Value ? null : Convert.ChangeType(value, underlyingType);
+            }
             return Convert.ChangeType(value, type);
         }
     }

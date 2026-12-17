@@ -13,5 +13,15 @@
         public const string Add_Update_Saree = "Add_Update_Saree";
         public const string Delete_Saree = "Delete_Saree";
 
+        public const string Get_Category_List = "Get_Category_List";
+        public const string Add_Update_Category = "Add_Update_Category";
+        public const string Delete_Category = "Delete_Category";
+
+        public const string Get_Home_Section_List = "Get_Home_Section_List";
+        public const string Add_Update_Home_Section = "Add_Update_Home_Section";
+        public const string Delete_Home_Section = "Delete_Home_Section";
+        public const string Get_Home_Section_Product_List = "Get_Home_Section_Product_List";
+        public const string Add_Update_Home_Section_Product = "Add_Update_Home_Section_Product";
+        public const string Delete_Home_Section_Product = "Delete_Home_Section_Product";
     }
 }

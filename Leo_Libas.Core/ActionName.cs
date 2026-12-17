@@ -13,5 +13,16 @@
         public const string Add_Update_Saree = "71AF74FB-2E4B-4F9C-936D-2CF49FE6ECA4";
         public const string Delete_Saree = "2F6B663D-0379-474B-A49C-59CFDE18D4FD";
 
+        public const string Get_Category_List = "AF51FF55-4F05-49B4-825F-C7E43AFFADC8";
+        public const string Add_Update_Category = "0B64C1AB-641A-4696-B76B-11D931BBE003";
+        public const string Delete_Category = "1F0055B6-AE11-4C0E-B752-FAA9B5CDCC6E";
+
+        public const string Get_Home_Section_List = "4AEF4865-2503-4A69-A8FE-0A791BC30D34";
+        public const string Add_Update_Home_Section = "E7378298-B11A-4E49-B9B7-CBE8788B3A28";
+        public const string Delete_Home_Section = "B47DF9B7-CB2F-4723-99FD-B5C3DA03F52F";
+        public const string Get_Home_Section_Product_List = "B1F210F0-7F56-42F2-83D1-F24B1FC16A26";
+        public const string Add_Update_Home_Section_Product = "05DC3A1D-6DFF-4343-9B2F-93B009AABD3C";
+        public const string Delete_Home_Section_Product = "40A57A0B-5497-4552-8B64-7BB3239894DE";
+
     }
 }

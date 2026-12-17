@@ -27,7 +27,6 @@ namespace CRM_Panel.Controllers
         [HttpPost]
         public async Task<IActionResult> Get_Saree_List([ModelBinder(BinderType = typeof(JObjectModelBinder))] JObject obj)
         {
-            _logger.LogInfo("Get_Saree_List");
             try
             {
                 var returnVal = await _product.GetSaree_List(obj["Admin_ID"].Value<int>());
@@ -45,7 +44,6 @@ namespace CRM_Panel.Controllers
         [HttpPost]
         public async Task<IActionResult> AddUpdate_Saree(SareeAddModel model)
         {
-            _logger.LogInfo("AddUpdate_Saree");
             try
             {
                 var returnVal = await _product.AddUpdate_Saree(model);
@@ -63,7 +61,6 @@ namespace CRM_Panel.Controllers
         [HttpPost]
         public IActionResult Delete_Saree([ModelBinder(BinderType = typeof(JObjectModelBinder))] JObject obj)
         {
-            _logger.LogInfo("Delete_Saree");
             try
             {
                 var returnVal = _product.Delete_Saree(obj["Admin_ID"].Value<int>(), obj["Product_ID"].Value<int>());

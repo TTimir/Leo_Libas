@@ -89,6 +89,15 @@ namespace CRM_Panel.Controllers
                     case "sarees":
                         is_Authorized = true;
                         break;
+                    case "categories":
+                        is_Authorized = true;
+                        break;
+                    case "home-sections":
+                        is_Authorized = true;
+                        break;
+                    case "home-section-products":
+                        is_Authorized = true;
+                        break;
                     default:
                         is_Authorized = false;
                         break;

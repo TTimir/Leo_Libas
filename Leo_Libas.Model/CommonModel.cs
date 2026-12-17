@@ -11,5 +11,12 @@
             public bool IsActive { get; set; }
             public DateTime CreatedDate { get; set; }
         }
+
+        public enum InvalidErrorCode
+        {
+            NoFileUploaded_1000 = -1000,
+            FileSizeExceeded_1001 = -1001,
+            InvalidFileExtension_1002 = -1002
+        }
     }
 }

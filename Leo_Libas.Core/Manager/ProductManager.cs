@@ -1,5 +1,6 @@
 ﻿using Leo_Libas.Core.Services;
 using Leo_Libas.Model;
+using System.Text.Json;
 using static Leo_Libas.Model.SP_Input_Models;
 
 namespace Leo_Libas.Core.Manager
@@ -43,14 +44,15 @@ namespace Leo_Libas.Core.Manager
                     Admin_ID = model.Admin_ID,
                     Product_ID = model.Product_ID,
                     ProductName = model.ProductName,
-                    SlugName = model.SlugName,
+                    SlugName = Common.Slugify(model.ProductName),
                     Product_Code = model.Product_Code,
                     Short_Description = model.Short_Description,
                     Description = model.Description,
                     Price = model.Price,
                     DisplayPrice = model.DisplayPrice,
                     Status = model.Status,
-                    ProductDetailsJson = model.ProductDetails
+                    ProductDetailsJson = model.ProductDetails,
+                    CategoryIdsJson = JsonSerializer.Serialize(model.Category_IDs ?? new List<int>())
                 };
                 await _dataManager.ExecuteSPGetSingleAsync<SareeAddModel, SP_Add_Update_Saree>(sp);
                 ReturnValue = sp.Product_ID;
