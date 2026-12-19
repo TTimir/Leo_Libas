@@ -1,0 +1,21 @@
+<!-- <ng-container *ngIf="!isLoginPage">
+    <div class="main-wrapper">
+        <app-sidebar></app-sidebar>
+
+        <div class="page-wrapper">
+            <app-header></app-header>
+            <div class="page-content container-xxl">
+                <app-breadcrumb></app-breadcrumb>
+                <router-outlet></router-outlet>
+            </div>
+            <app-footer></app-footer>
+        </div>
+    </div>
+</ng-container> -->
+
+<ng-container>
+  <router-outlet></router-outlet>
+</ng-container>
+
+<p-toast position="top-right" [life]="6000"></p-toast>
+<p-confirmDialog [style]="{ width: '25rem' }"></p-confirmDialog>

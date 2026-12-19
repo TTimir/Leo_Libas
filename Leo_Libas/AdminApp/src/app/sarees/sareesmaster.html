@@ -1,0 +1,206 @@
+<div class="card crm-table-card">
+  <p-table #datatable [value]="sareesList" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
+           [currentPageReportTemplate]="'Showing {first} to {last} of {totalRecords} entries'"
+           [first]="first" styleClass="crm-table crm-table--striped" [paginatorDropdownAppendTo]="'body'"
+           [rowsPerPageOptions]="[10, 20, 50, 100]" [globalFilterFields]="['Product_Name', 'Product_Code', 'Price', 'Slug_Name', 'Short_Description', 'Description', 'DisplayPrice', 'Status']">
+    <ng-template pTemplate="caption">
+      <div class="d-flex justify-content-between align-items-center flex-wrap">
+        <div>
+          <h4 class="mb-3 mb-md-0">Sarees</h4>
+        </div>
+        <div class="d-flex align-items-center flex-wrap text-nowrap gap-2">
+          <p-select [options]="statusFilterOptions" optionLabel="label" optionValue="value" [(ngModel)]="PageData.selectedStatus" placeholder="Status" (onChange)="onStatusFilterChange()" style="min-width: 140px"></p-select>
+          <div class="search-form">
+            <input pInputText type="text" class="form-control" placeholder="Search..." (input)="datatable.filterGlobal($event.target.value, 'contains')" />
+          </div>
+          <button pButton type="button" label="Add" icon="pi pi-plus" (click)="openAddSaree()" class="btn btn-primary"></button>
+        </div>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="Product_Name">
+          Product Name
+          <p-sortIcon field="Product_Name" />
+        </th>
+        <th pSortableColumn="Product_Code">
+          Product Code
+          <p-sortIcon field="Product_Code" />
+        </th>
+        <th pSortableColumn="Price">
+          Price
+          <p-sortIcon field="Price" />
+        </th>
+        <th pSortableColumn="Short_Description">
+          Short Description
+          <p-sortIcon field="Short_Description" />
+        </th>
+        <th pSortableColumn="Description">
+          Description
+          <p-sortIcon field="Description" />
+        </th>
+        <th pSortableColumn="DisplayPrice">
+          Display Price
+          <p-sortIcon field="DisplayPrice" />
+        </th>
+        <th pSortableColumn="CreatedAt">
+          Created Date
+          <p-sortIcon field="CreatedAt" />
+        </th>
+        <th pSortableColumn="UpdatedAt">
+          Updated Date
+          <p-sortIcon field="UpdatedAt" />
+        </th>
+        <th pSortableColumn="Status">
+          Status
+          <p-sortIcon field="Status" />
+        </th>
+        <th>Action</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-element>
+    @if (!isLoadingData) {
+      <tr>
+        <td>{{ element.Product_Name }}</td>
+        <td>{{ element.Product_Code }}</td>
+        <td>{{ element.Price }}</td>
+        <td>{{ truncateText(element.Short_Description) }}</td>
+        <td>{{ truncateText(element.Description) }}</td>
+        <td>{{ element.DisplayPrice }}</td>
+        <td>{{ element.CreatedAt | formatDate }}</td>
+        <td>{{ element.UpdatedAt | formatDate }}</td>
+        <td><input type="checkbox" class="form-check-input" [checked]="element.Status === ActiveStatus.IsActive" disabled aria-label="Active status" /></td>
+        <td>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-primary btn-icon" (click)="editSareeData(element)">
+              <i class="pi pi-pencil"></i>
+            </button>
+            <button type="button" class="btn btn-danger btn-icon" (click)="deleteSaree(element)">
+              <i class="pi pi-trash"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+    }
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      @if (!isLoadingData) {
+        <tr>
+          <td colspan="10" class="table-empty-cell">No Data</td>
+        </tr>
+      }@else{
+        <tr>
+          <td colspan="10" class="text-center p-5">
+            <img src="assets/images/loader-svg.svg" alt="Loading..." class="table-loader" />
+          </td>
+        </tr>
+      }
+    </ng-template>
+  </p-table>
+
+  <p-dialog [(visible)]="dialogVisible" [modal]="true" [dismissableMask]="false" [style]="{ width: '850px' }" [header]="isEditMode ? 'Edit Saree' : 'Add Saree'" (onHide)="resetSareeForm()">
+    <p-steps [model]="steps" [activeIndex]="currentStep" [readonly]="true" class="mb-2"></p-steps>
+    <hr class="my-3" />
+
+    <div class="wizard-step-content">
+    <form [formGroup]="sareeForm" (ngSubmit)="saveSareeData()">
+      @if (currentStep === 0) {
+        <div class="p-mt-3 d-flex gap-2">
+          <div class="flex-grow-1 mb-3">
+            <label class="form-label" for="productName">Product Name <span class="required-star">*</span></label>
+            <input pInputText id="productName" formControlName="ProductName" class="form-control" [ngClass]="{'is-invalid': sareeForm.get('ProductName')?.invalid && (sareeForm.get('ProductName')?.touched || sareeForm.get('ProductName')?.dirty)}" />
+          </div>
+          <div class="flex-grow-1 mb-3">
+            <label class="form-label" for="categoryIds">Categories <span class="required-star">*</span></label>
+            <p-multiselect inputId="categoryIds" formControlName="Category_IDs" [options]="categoryOptions" optionLabel="label" optionValue="value" placeholder="Select categories" [filter]="true" filterBy="label" display="chip" [showClear]="true" class="w-100" [ngClass]="{'is-invalid': sareeForm.get('Category_IDs')?.invalid && (sareeForm.get('Category_IDs')?.touched || sareeForm.get('Category_IDs')?.dirty)}"></p-multiselect>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <div class="flex-grow-1 mb-3">
+            <label class="form-label" for="productCode">Product Code <span class="required-star">*</span></label>
+            <input pInputText id="productCode" formControlName="Product_Code" class="form-control" [ngClass]="{'is-invalid': sareeForm.get('Product_Code')?.invalid && (sareeForm.get('Product_Code')?.touched || sareeForm.get('Product_Code')?.dirty)}" />
+          </div>
+          <div class="flex-grow-1 mb-3">
+            <label class="form-label" for="shortDescription">Short Description <span class="required-star">*</span></label>
+            <input pInputText id="shortDescription" formControlName="Short_Description" class="form-control" [ngClass]="{'is-invalid': sareeForm.get('Short_Description')?.invalid && (sareeForm.get('Short_Description')?.touched || sareeForm.get('Short_Description')?.dirty)}" />
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="description">Description <span class="required-star">*</span></label>
+          <textarea pInputText id="description" formControlName="Description" class="form-control" rows="3" [ngClass]="{'is-invalid': sareeForm.get('Description')?.invalid && (sareeForm.get('Description')?.touched || sareeForm.get('Description')?.dirty)}"></textarea>
+        </div>
+        <div class="d-flex gap-2">
+          <div class="flex-grow-1 mb-3">
+            <label class="form-label" for="price">Price <span class="required-star">*</span></label>
+            <input pInputText id="price" type="number" formControlName="Price" class="form-control" [ngClass]="{'is-invalid': sareeForm.get('Price')?.invalid && (sareeForm.get('Price')?.touched || sareeForm.get('Price')?.dirty)}" />
+          </div>
+          <div class="flex-grow-1 mb-3">
+            <label class="form-label" for="displayPrice">Display Price <span class="info-tip text-muted ms-1" data-tip="Customer-facing price shown on the product"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span></label>
+            <input pInputText id="displayPrice" formControlName="DisplayPrice" class="form-control" />
+          </div>
+          <div class="d-flex gap-2">
+            <div class="flex-grow-1 mb-3">
+              <label class="form-label" for="status">Status <span class="required-star">*</span></label>
+              <p-select inputId="status" formControlName="Status" [options]="statusOptions" optionLabel="label" optionValue="value" placeholder="Select status" class="w-100"></p-select>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (currentStep === 1) {
+        <p class="text-muted mb-3">Add specifications or extra details for this product (e.g. fabric, care instructions, dimensions) — these are optional and shown to customers.</p>
+        <div class="mb-3" formArrayName="ProductDetails">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <label class="form-label mb-0">Specifications</label>
+            @if (ProductDetails.length === 0) {
+              <button type="button" class="btn btn-secondary btn-sm" (click)="addProductDetail()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Add Detail
+              </button>
+            }
+          </div>
+          @for (detail of ProductDetails.controls; track detail) {
+            <div [formGroupName]="$index" class="d-flex gap-2 mb-3 align-items-end">
+              <div class="flex-grow-1">
+                <label class="form-label" [for]="'detailKey' + $index">Title</label>
+                <input pInputText [id]="'detailKey' + $index" formControlName="Key" class="form-control" placeholder="e.g. Fabric" />
+              </div>
+              <div class="flex-grow-1">
+                <label class="form-label" [for]="'detailValue' + $index">Value</label>
+                <input pInputText [id]="'detailValue' + $index" formControlName="Value" class="form-control" placeholder="e.g. Pure Silk" />
+              </div>
+              <button type="button" class="btn btn-danger btn-icon" title="Remove Detail" (click)="removeProductDetail($index)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+              </button>
+              @if ($last && ProductDetails.length < maxProductDetails) {
+                <button type="button" class="btn btn-secondary btn-icon" title="Add Detail" (click)="addProductDetail()">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+
+    </form>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <div class="d-flex gap-2 justify-content-between w-100">
+        <div>
+          @if (currentStep > 0) {
+            <button pButton type="button" label="Back" icon="pi pi-arrow-left" class="btn btn-secondary" (click)="prevStep()"></button>
+          }
+        </div>
+        <div class="d-flex gap-2">
+          <button pButton type="button" label="Cancel" severity="danger" class="btn btn-cancel" (click)="dialogVisible = false; resetSareeForm()"></button>
+          @if (currentStep < steps.length - 1) {
+            <button pButton type="button" label="Next" icon="pi pi-arrow-right" iconPos="right" class="btn btn-primary" (click)="nextStep()"></button>
+          } @else {
+            <button pButton type="button" label="Save" class="btn btn-primary" (click)="saveSareeData()"></button>
+          }
+        </div>
+      </div>
+    </ng-template>
+  </p-dialog>
+
+</div>

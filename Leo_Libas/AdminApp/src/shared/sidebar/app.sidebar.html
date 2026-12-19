@@ -1,0 +1,53 @@
+<!-- partial:partials/_sidebar.html -->
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <a href="#" class="sidebar-brand">
+      Meg<span>Tech</span>
+    </a>
+    <div class="sidebar-toggler" (click)="toggleSidebar()">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </div>
+  <div class="sidebar-body">
+    <ul class="nav" id="sidebarNav">
+      @for (section of sections; track $index) {
+        <ng-container>
+          <li class="nav-item nav-category">{{ section.title }}</li>
+          @for (item of section.items; track $index) {
+          <ng-container>
+            @if(item.route){
+              <li class="nav-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.exact === true }">
+                <a [routerLink]="item.route" class="nav-link">
+                  <i class="link-icon" [attr.data-lucide]="item.icon"></i>
+                  <span class="link-title">{{ item.title }}</span>
+                </a>
+              </li>
+            }
+            @if(item.children?.length){
+              <li class="nav-item" routerLinkActive="active" #parentActive="routerLinkActive">
+                <a class="nav-link" data-bs-toggle="collapse" [href]="'#' + item.collapseId" role="button" [class.active]="parentActive.isActive" [attr.aria-expanded]="parentActive.isActive" [attr.aria-controls]="item.collapseId">
+                  <i class="link-icon" [attr.data-lucide]="item.icon"></i>
+                  <span class="link-title">{{ item.title }}</span>
+                  <i class="link-arrow" data-lucide="chevron-down"></i>
+                </a>
+                <div class="collapse" [class.show]="parentActive.isActive" data-bs-parent="#sidebarNav" [id]="item.collapseId">
+                  <ul class="nav sub-menu">
+                    @for (child of item.children; track $index) {
+                      <li class="nav-item">
+                        <a [routerLink]="child.route" class="nav-link" routerLinkActive="active">{{ child.title }}</a>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              </li>
+            }
+          </ng-container>
+          }
+        </ng-container>
+      }
+    </ul>
+  </div>
+</nav>
+<!-- partial -->

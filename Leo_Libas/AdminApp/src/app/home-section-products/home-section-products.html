@@ -1,0 +1,131 @@
+<div class="card crm-table-card">
+  <p-table #datatable [value]="filteredData" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
+           [currentPageReportTemplate]="'Showing {first} to {last} of {totalRecords} entries'"
+           [first]="first" styleClass="crm-table crm-table--striped" [paginatorDropdownAppendTo]="'body'"
+           [rowsPerPageOptions]="[10, 20, 50, 100]" [globalFilterFields]="['SectionName', 'Product_Name', 'Product_Code', 'Category_Names']">
+    <ng-template pTemplate="caption">
+      <div class="d-flex justify-content-between align-items-center flex-wrap">
+        <div>
+          <h4 class="mb-3 mb-md-0">Home Section Products</h4>
+        </div>
+        <div class="d-flex align-items-center flex-wrap text-nowrap gap-2">
+          <p-select [options]="statusFilterOptions" optionLabel="label" optionValue="value" [(ngModel)]="PageData.selectedStatus" placeholder="Status" (onChange)="onFilterChange()" style="min-width: 140px"></p-select>
+          <p-select [options]="sectionFilterOptions" optionLabel="label" optionValue="value" [(ngModel)]="PageData.selectedSection" placeholder="Section" (onChange)="onFilterChange()" style="min-width: 180px"></p-select>
+          <div class="search-form">
+            <input type="text" class="form-control" placeholder="Search..." (input)="datatable.filterGlobal($event.target.value, 'contains')" />
+          </div>
+          <button pButton type="button" label="Add" icon="pi pi-plus" (click)="openAddSectionForm()" class="btn btn-primary"></button>
+        </div>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="SectionName">
+          Section
+          <p-sortIcon field="SectionName" />
+        </th>
+        <th pSortableColumn="Product_Name">
+          Product
+          <p-sortIcon field="Product_Name" />
+        </th>
+        <th pSortableColumn="Product_Code">
+          Product Code
+          <p-sortIcon field="Product_Code" />
+        </th>
+        <th pSortableColumn="Category_Names">
+          Category
+          <p-sortIcon field="Category_Names" />
+        </th>
+        <th pSortableColumn="DisplayOrder">
+          Display Order
+          <p-sortIcon field="DisplayOrder" />
+        </th>
+        <th pSortableColumn="CreatedAt">
+          Created Date
+          <p-sortIcon field="CreatedAt" />
+        </th>
+        <th pSortableColumn="UpdatedAt">
+          Updated Date
+          <p-sortIcon field="UpdatedAt" />
+        </th>
+        <th pSortableColumn="Is_Active">
+          Status
+          <p-sortIcon field="Is_Active" />
+        </th>
+        <th>Action</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-element>
+      @if (!isLoadingData) {
+      <tr>
+        <td>{{ element.SectionName }}</td>
+        <td>{{ element.Product_Name }}</td>
+        <td>{{ element.Product_Code || '-' }}</td>
+        <td>{{ element.Category_Names || '-' }}</td>
+        <td>{{ element.DisplayOrder }}</td>
+        <td>{{ element.CreatedAt | formatDate }}</td>
+        <td>{{ element.UpdatedAt | formatDate }}</td>
+        <td><input type="checkbox" class="form-check-input" [checked]="element.Is_Active" disabled aria-label="Active status" /></td>
+        <td>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-primary btn-icon" (click)="editSectionProduct(element)">
+              <i class="pi pi-pencil"></i>
+            </button>
+            <button type="button" class="btn btn-danger btn-icon" (click)="deleteSectionConfirm(element)">
+              <i class="pi pi-trash"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+      }
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      @if (!isLoadingData) {
+        <tr>
+          <td colspan="9" class="table-empty-cell">No Data</td>
+        </tr>
+      }@else{
+        <tr>
+          <td colspan="9" class="text-center p-5">
+            <img src="assets/images/loader-svg.svg" alt="Loading..." class="table-loader" />
+          </td>
+        </tr>
+      }
+    </ng-template>
+  </p-table>
+
+  <p-drawer [(visible)]="drawerVisible" [dismissible]="false" [header]="isEditMode ? 'Edit Section Product' : 'Add Section Product'" position="right" [style]="{ width: '600px' }" [styleClass]="'theme-aware-drawer'" (onHide)="onDrawerHide()">
+    <form [formGroup]="sectionForm" (ngSubmit)="saveSectionData()">
+      <div class="mb-3">
+        <label class="form-label">Section <span class="required-star">*</span></label>
+        <p-select formControlName="Section_ID" [options]="sectionOptions" optionLabel="label" optionValue="value" placeholder="Select section" [filter]="true" filterBy="label" class="w-100" [ngClass]="{'is-invalid': sectionForm.get('Section_ID')?.invalid && (sectionForm.get('Section_ID')?.touched || sectionForm.get('Section_ID')?.dirty)}"></p-select>
+      </div>
+      <div class="d-flex gap-2">
+        <div class="flex-grow-1 mb-3">
+          <label class="form-label">Category <span class="required-star">*</span></label>
+          <p-select formControlName="Category_ID" [options]="categoryOptions" optionLabel="Key" optionValue="Value" placeholder="Select category" [filter]="true" filterBy="Key" class="w-100" (onChange)="onCategoryChange($event.value)" [ngClass]="{'is-invalid': sectionForm.get('Category_ID')?.invalid && (sectionForm.get('Category_ID')?.touched || sectionForm.get('Category_ID')?.dirty)}"></p-select>
+        </div>
+        <div class="flex-grow-1 mb-3">
+          <label class="form-label">Product <span class="required-star">*</span></label>
+          <p-select formControlName="Product_ID" [options]="productOptions" optionLabel="Key" optionValue="Value" placeholder="Select product" [filter]="true" filterBy="Key" class="w-100" [ngClass]="{'is-invalid': sectionForm.get('Product_ID')?.invalid && (sectionForm.get('Product_ID')?.touched || sectionForm.get('Product_ID')?.dirty)}"></p-select>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <div class="flex-grow-1 mb-3">
+          <label class="form-label">Display Order <span class="required-star">*</span></label>
+          <input pInputText type="number" formControlName="DisplayOrder" class="form-control" />
+        </div>
+        <div class="flex-grow-1 mb-3">
+          <label class="form-label">Is Active <span class="required-star">*</span></label>
+          <p-select formControlName="IsActive" [options]="isActiveOptions" optionLabel="label" optionValue="value" placeholder="Select status" class="w-100"></p-select>
+        </div>
+      </div>
+    </form>
+    <ng-template pTemplate="footer">
+      <div class="d-flex gap-2 justify-content-end">
+        <button pButton type="button" [label]="isEditMode ? 'Update' : 'Save'" class="btn btn-primary" (click)="saveSectionData()"></button>
+        <button pButton type="button" label="Cancel" severity="danger" class="btn btn-cancel" (click)="drawerVisible = false"></button>
+      </div>
+    </ng-template>
+  </p-drawer>
+</div>

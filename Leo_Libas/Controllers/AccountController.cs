@@ -59,6 +59,14 @@ namespace CRM_Panel.Controllers
             return Unauthorized();
         }
 
+        [AllowAnonymous]
+        [HttpPost("doLogout")]
+        public async Task<IActionResult> Logout()
+        {
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return Ok(true);
+        }
+
         [Route(ActionName.Authrize_Route)]
         [HttpPost]
         public async Task<IActionResult> Authrize_Route([ModelBinder(BinderType = typeof(JObjectModelBinder))] JObject obj)

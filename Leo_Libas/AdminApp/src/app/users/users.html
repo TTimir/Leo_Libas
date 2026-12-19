@@ -1,0 +1,102 @@
+<div class="card crm-table-card">
+    <p-table #datatable [value]="customerList" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
+        [currentPageReportTemplate]="'Showing {first} to {last} of {totalRecords} entries'"
+        [first]="first" styleClass="crm-table crm-table--striped" [paginatorDropdownAppendTo]="'body'"
+        [rowsPerPageOptions]="[10, 20, 50, 100]" [globalFilterFields]="['UserName', 'FullName', 'Email', 'PhoneNo']">
+    <ng-template pTemplate="caption">
+      <div class="d-flex justify-content-between align-items-center flex-wrap">
+        <div>
+          <h4 class="mb-3 mb-md-0">Users List</h4>
+        </div>
+        <div class="d-flex align-items-center flex-wrap text-nowrap gap-2">
+           <div class="search-form">
+			    <input type="text" class="form-control" placeholder="Search..." (input)="datatable.filterGlobal($event.target.value, 'contains')" />						
+            </div>
+            <button pButton type="button" label="Add" icon="pi pi-plus" (click)="drawerVisible = true; isEditMode = false;" class="btn btn-primary"></button>
+        </div>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="header">
+        <tr>
+            <th pSortableColumn="UserName">UserName
+                <p-sortIcon field="UserName" />
+            </th>
+            <th pSortableColumn="FullName">Full Name
+                <p-sortIcon field="FullName" />
+            </th>
+            <th pSortableColumn="Email">Email
+                <p-sortIcon field="Email" />
+            </th>
+            <th pSortableColumn="PhoneNo">Phone No
+                <p-sortIcon field="PhoneNo" />
+            </th>
+            <th pSortableColumn="CreatedDate">Created Date
+                <p-sortIcon field="CreatedDate" />
+            </th>
+            <th pSortableColumn="UpdatedDate">Updated Date
+                <p-sortIcon field="UpdatedDate" />
+            </th>
+            <th>Action</th>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-element>
+        @if (!isLoadingData) {
+        <tr>
+            <td>{{ element.UserName }}</td>
+            <td>{{ element.FullName }}</td>
+            <td>{{ element.Email }}</td>
+            <td>{{ element.PhoneNo }}</td>
+            <td>{{ element.CreatedDate | formatDate }}</td>
+            <td>{{ element.UpdatedDate | formatDate }}</td>
+            <td>
+                <button type="button" class="btn btn-primary btn-icon p-mr-1" (click)="editUserData(element)">
+                	<i class="pi pi-pencil"></i>
+                </button>
+                <button type="button" class="btn btn-danger btn-icon" (click)="deleteUser(element)">
+                	<i class="pi pi-trash"></i>
+                </button>
+            </td>
+        </tr>
+        }
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+        @if (!isLoadingData) {
+            <tr>
+                <td colspan="7" class="table-empty-cell">No Data</td>
+            </tr>
+        }@else{
+            <tr>
+                <td colspan="7" class="text-center p-5">
+                    <img src="assets/images/loader.gif" alt="Loading..." class="table-loader" />
+                </td>
+            </tr>
+        }
+    </ng-template>
+</p-table>
+
+<p-drawer [(visible)]="drawerVisible" [dismissible]="false" [header]="isEditMode ? 'Edit User' : 'Add User'" position="right" [style]="{ width: '600px' }" [styleClass]="'theme-aware-drawer'" (onHide)="resetUserForm()">
+    <form [formGroup]="userForm" (ngSubmit)="saveUserData()">
+        <div class="p-mb-3 p-mt-3">
+            <label class="form-label">User Name</label>
+            <input pInputText formControlName="UserName" class="form-control" [ngClass]="{'is-invalid': userForm.get('UserName')?.invalid && (userForm.get('UserName')?.touched || userForm.get('UserName')?.dirty)}" />
+        </div>
+        <div class="p-mb-3">
+            <label class="form-label">Full Name</label>
+            <input pInputText formControlName="FullName" class="form-control" [ngClass]="{'is-invalid': userForm.get('FullName')?.invalid && (userForm.get('FullName')?.touched || userForm.get('FullName')?.dirty)}" />
+        </div>
+        <div class="p-mb-3">
+            <label class="form-label">Email</label>
+            <input pInputText formControlName="Email" class="form-control" [ngClass]="{'is-invalid': userForm.get('Email')?.invalid && (userForm.get('Email')?.touched || userForm.get('Email')?.dirty)}" />
+        </div>
+        <div class="p-mb-3">
+            <label class="form-label">Phone No</label>
+            <input pInputText formControlName="PhoneNo" class="form-control" [ngClass]="{'is-invalid': userForm.get('PhoneNo')?.invalid && (userForm.get('PhoneNo')?.touched || userForm.get('PhoneNo')?.dirty)}" />
+        </div>
+    </form>
+    <ng-template pTemplate="footer">
+        <div class="d-flex gap-2 justify-content-end">
+            <button pButton type="submit" label="Save" class="btn btn-primary" (click)="saveUserData()"></button>
+            <button pButton type="button" label="Cancel" (click)="drawerVisible = false" class="btn btn-danger"></button>
+        </div>
+    </ng-template>
+</p-drawer>
