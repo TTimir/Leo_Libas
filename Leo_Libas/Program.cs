@@ -1,5 +1,7 @@
 using Leo_Libas.Extensions;
 
+Directory.CreateDirectory(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"));
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.

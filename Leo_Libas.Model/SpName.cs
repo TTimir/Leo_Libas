@@ -23,5 +23,9 @@
         public const string Get_Home_Section_Product_List = "Get_Home_Section_Product_List";
         public const string Add_Update_Home_Section_Product = "Add_Update_Home_Section_Product";
         public const string Delete_Home_Section_Product = "Delete_Home_Section_Product";
+
+        public const string Get_Website_Setting_List = "Get_Website_Setting_List";
+        public const string Add_Update_Website_Setting = "Add_Update_Website_Setting";
+        public const string Delete_Website_Setting = "Delete_Website_Setting";
     }
 }

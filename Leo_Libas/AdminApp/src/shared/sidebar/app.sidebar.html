@@ -2,7 +2,11 @@
 <nav class="sidebar">
   <div class="sidebar-header">
     <a href="#" class="sidebar-brand">
-      Meg<span>Tech</span>
+      @if (service.CompanyLogoUrl) {
+        <img [src]="service.CompanyLogoUrl" alt="logo" class="sidebar-logo" />
+      } @else {
+        Meg<span>Tech</span>
+      }
     </a>
     <div class="sidebar-toggler" (click)="toggleSidebar()">
       <span></span>

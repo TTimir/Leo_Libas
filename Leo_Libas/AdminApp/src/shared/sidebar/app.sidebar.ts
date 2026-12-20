@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { Route, RouterLink, RouterLinkActive } from '@angular/router';
+import { SystemService } from '../../services/SystemService';
 import { toggleAppSidebar } from '../../app/app';
 
 export interface MenuItem {
@@ -114,6 +116,14 @@ export function buildSidebarMenu(): SidebarSection[] {
       ),
   });
   items.push({
+    title: 'Website Settings',
+    icon: 'globe',
+    section: MenuSection.Website,
+    order: 1,
+    exact: true,
+    component: () => import('../../app/website-settings/website-settings').then((m) => m.WebsiteSettings),
+  });
+  items.push({
     title: 'Users',
     icon: 'users',
     section: MenuSection.Data,
@@ -146,9 +156,33 @@ export function buildSidebarMenu(): SidebarSection[] {
   imports: [RouterLink, RouterLinkActive],
   templateUrl: './app.sidebar.html',
 })
-export class AppSidebar {
+export class AppSidebar implements OnInit, OnDestroy {
   sections: SidebarSection[] = sidebarSections;
   readonly toggleSidebar = toggleAppSidebar;
+  private logoSubscription?: Subscription;
+
+  constructor(public service: SystemService, private cd: ChangeDetectorRef) {}
+
+  ngOnInit() {
+    this.service.HasAccountData.then((hasAccount) => {
+      if (hasAccount) {
+        this.refreshCompanyLogo();
+      }
+    });
+    this.logoSubscription = this.service.CompanyLogoChanged.subscribe(() => {
+      if (this.service.Account?.Admin_ID > 0) {
+        this.refreshCompanyLogo();
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    this.logoSubscription?.unsubscribe();
+  }
+
+  private refreshCompanyLogo() {
+    this.service.LoadCompanyLogo().then(() => this.cd.detectChanges());
+  }
 }
 
 export const MenuSection = {
@@ -156,6 +190,7 @@ export const MenuSection = {
   WebApps: 'Web Apps',
   ProductManagement: 'Manage Saree Specs',
   HomeSections: 'Manage Home Sections',
+  Website: 'Website',
   Data: 'Data',
 } as const;
 

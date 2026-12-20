@@ -124,8 +124,80 @@
   width: auto;
 }
 
+.sidebar-brand .sidebar-logo {
+  display: block;
+  height: 50px;
+  width: auto;
+  max-width: 100px;
+  object-fit: contain;
+  background: transparent;
+}
+
+.btn-icon[data-tip] {
+  position: relative;
+}
+
+.btn-icon[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: #333;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+  padding: 5px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s ease;
+  z-index: 100;
+}
+
+.btn-icon[data-tip]::before {
+  content: '';
+  position: absolute;
+  left: calc(100% + 3px);
+  top: 50%;
+  transform: translateY(-50%);
+  border: 5px solid transparent;
+  border-right-color: #333;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s ease;
+  z-index: 100;
+}
+
+.btn-icon[data-tip]:hover::after,
+.btn-icon[data-tip]:hover::before {
+  opacity: 1;
+}
+
 .crm-table-card td.table-empty-cell {
   height: 200px;
   text-align: center;
   vertical-align: middle;
+}
+
+.logo-preview-img {
+  display: block;
+  width: 120px;
+  height: 60px;
+  object-fit: contain;
+  border: 1px solid light-dark(#dee2e6, #172340);
+  border-radius: 4px;
+  padding: 4px;
+  background: light-dark(#fff, #0c1427);
+}
+
+.table-logo-preview {
+  max-height: 40px;
+  max-width: 120px;
+  object-fit: contain;
+  border: 1px solid light-dark(#dee2e6, #172340);
+  border-radius: 4px;
+  padding: 4px;
+  background: light-dark(#fff, #0c1427);
 }

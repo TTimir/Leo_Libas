@@ -49,10 +49,10 @@
             <td>{{ element.CreatedDate | formatDate }}</td>
             <td>{{ element.UpdatedDate | formatDate }}</td>
             <td>
-                <button type="button" class="btn btn-primary btn-icon p-mr-1" (click)="editUserData(element)">
+                <button type="button" class="btn btn-primary btn-icon p-mr-1" data-tip="Edit" (click)="editUserData(element)">
                 	<i class="pi pi-pencil"></i>
                 </button>
-                <button type="button" class="btn btn-danger btn-icon" (click)="deleteUser(element)">
+                <button type="button" class="btn btn-danger btn-icon" data-tip="Delete" (click)="deleteUser(element)">
                 	<i class="pi pi-trash"></i>
                 </button>
             </td>

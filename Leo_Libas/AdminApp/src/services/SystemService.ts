@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
 import { AccountDetail, CategoryModel, ProductModel } from '../shared/CommonModel';
 import { HttpClient } from '@angular/common/http';
 
@@ -16,6 +17,23 @@ export class SystemService {
     };
     public isIdeal: boolean = false;
     public Account: AccountDetail;
+    public readonly CompanyLogoChanged = new Subject<void>();
+    public CompanyLogoUrl: string = '';
+
+    public async LoadCompanyLogo(): Promise<void> {
+        try {
+            const data = await this.Data.ExecuteApi<any[]>('7C1E2A90-4B3D-4E5F-9A6B-2D8F1C0E5A37', { Admin_ID: this.Account?.Admin_ID ?? 0 });
+            const logoSetting = Array.isArray(data) ? data.find(s => s.SettingKey === 'Company_Logo') : null;
+            const rawUrl = logoSetting?.DesktopImageUrl || logoSetting?.MobileImageUrl || logoSetting?.SettingValue || '';
+            this.CompanyLogoUrl = rawUrl
+                ? (/^(https?:)?\/\//i.test(rawUrl) || rawUrl.startsWith('/') || rawUrl.startsWith('data:')
+                    ? rawUrl
+                    : '/uploads/products/' + rawUrl)
+                : '';
+        } catch {
+            this.CompanyLogoUrl = '';
+        }
+    }
 
     constructor(private http: HttpClient, public router: Router) {
         this.Account = <AccountDetail>{};

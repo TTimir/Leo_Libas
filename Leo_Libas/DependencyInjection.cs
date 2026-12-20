@@ -75,6 +75,7 @@ namespace Leo_Libas.Extensions
             services.AddSingleton<IProductManager, ProductManager>();
             services.AddSingleton<ICategoryManager, CategoryManager>();
             services.AddSingleton<IHomeSectionManager, HomeSectionManager>();
+            services.AddSingleton<IWebsiteSettingManager, WebsiteSettingManager>();
         }
     }
 }

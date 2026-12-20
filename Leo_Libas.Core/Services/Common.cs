@@ -137,7 +137,8 @@ namespace Leo_Libas.Core.Services
 
         private string GetUploadDir()
         {
-            return Path.Combine(_env.WebRootPath, "uploads", "products");
+            var webRoot = _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot");
+            return Path.Combine(webRoot, "uploads", "products");
         }
 
         private string GetFileName(string extension)

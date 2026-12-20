@@ -1,4 +1,5 @@
-import { Component, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, AfterViewInit, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { DateFormatService } from '../../services/DateFormatService';
 import { SystemService } from '../../services/SystemService';
 import { toggleAppSidebar } from '../../app/app';
@@ -8,14 +9,33 @@ import { toggleAppSidebar } from '../../app/app';
   imports: [],
   templateUrl: './app.header.html',
 })
-export class AppHeader implements AfterViewInit {
+export class AppHeader implements AfterViewInit, OnDestroy {
   @ViewChild('themeSwitcher') themeSwitcher!: ElementRef<HTMLInputElement>;
   readonly toggleSidebar = toggleAppSidebar;
+  private logoSubscription?: Subscription;
 
-  constructor(public dateFormatService: DateFormatService, private service: SystemService) {}
+  constructor(public dateFormatService: DateFormatService, public service: SystemService, private cd: ChangeDetectorRef) {}
 
   ngAfterViewInit() {
     this.initializeTheme();
+    this.service.HasAccountData.then((hasAccount) => {
+      if (hasAccount) {
+        this.refreshCompanyLogo();
+      }
+    });
+    this.logoSubscription = this.service.CompanyLogoChanged.subscribe(() => {
+      if (this.service.Account?.Admin_ID > 0) {
+        this.refreshCompanyLogo();
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    this.logoSubscription?.unsubscribe();
+  }
+
+  private refreshCompanyLogo() {
+    this.service.LoadCompanyLogo().then(() => this.cd.detectChanges());
   }
 
   logout() {

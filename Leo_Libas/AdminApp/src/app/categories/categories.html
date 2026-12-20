@@ -62,10 +62,10 @@
         <td><input type="checkbox" class="form-check-input" [checked]="element.IsActive" disabled aria-label="Active status" /></td>
         <td>
           <div class="d-flex gap-2">
-            <button type="button" class="btn btn-primary btn-icon" (click)="editCategoryData(element)">
+            <button type="button" class="btn btn-primary btn-icon" data-tip="Edit" (click)="editCategoryData(element)">
               <i class="pi pi-pencil"></i>
             </button>
-            <button type="button" class="btn btn-danger btn-icon" (click)="deleteCategory(element)">
+            <button type="button" class="btn btn-danger btn-icon" data-tip="Delete" (click)="deleteCategory(element)">
               <i class="pi pi-trash"></i>
             </button>
           </div>

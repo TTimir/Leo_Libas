@@ -106,6 +106,9 @@ namespace CRM_Panel.Controllers
                     case "home-section-products":
                         is_Authorized = true;
                         break;
+                    case "website-settings":
+                        is_Authorized = true;
+                        break;
                     default:
                         is_Authorized = false;
                         break;

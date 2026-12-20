@@ -24,5 +24,9 @@
         public const string Add_Update_Home_Section_Product = "05DC3A1D-6DFF-4343-9B2F-93B009AABD3C";
         public const string Delete_Home_Section_Product = "40A57A0B-5497-4552-8B64-7BB3239894DE";
 
+        public const string Get_Website_Setting_List = "7C1E2A90-4B3D-4E5F-9A6B-2D8F1C0E5A37";
+        public const string Add_Update_Website_Setting = "3F9B6D21-8A4C-4D7E-B1F5-6E2A9C4D8B10";
+        public const string Delete_Website_Setting = "A5D8F3E6-1C2B-4A9D-8E7F-0B3C5D9E2F64";
+
     }
 }

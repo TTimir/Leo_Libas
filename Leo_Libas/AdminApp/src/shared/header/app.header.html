@@ -3,8 +3,12 @@
 	<div class="navbar-content">
 		
     <div class="logo-mini-wrapper">
-			<img src="../assets/images/logo-mini-light.png" class="logo-mini logo-mini-light" alt="logo">
-			<img src="../assets/images/logo-mini-dark.png" class="logo-mini logo-mini-dark" alt="logo">
+      @if (service.CompanyLogoUrl) {
+        <img [src]="service.CompanyLogoUrl" class="logo-mini" alt="logo">
+      } @else {
+        <img src="../assets/images/logo-mini-light.png" class="logo-mini logo-mini-light" alt="logo">
+        <img src="../assets/images/logo-mini-dark.png" class="logo-mini logo-mini-dark" alt="logo">
+      }
 		</div>
 		
     <form class="search-form">

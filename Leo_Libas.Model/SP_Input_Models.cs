@@ -221,5 +221,42 @@ namespace Leo_Libas.Model
             public int ID { get; set; }
         }
 
+        [SqlProcedure(Name = SpName.Get_Website_Setting_List)]
+        public class SP_Get_Website_Setting_List
+        {
+            [SqlParameter(Name = "inAdminID")]
+            public int Admin_ID { get; set; }
+        }
+
+        [SqlProcedure(Name = SpName.Add_Update_Website_Setting)]
+        public class SP_Add_Update_Website_Setting
+        {
+            [SqlParameter(Name = "inAdminID")]
+            public int Admin_ID { get; set; }
+            [SqlParameter(Name = "inSettingId", IsOutput = true)]
+            public int Setting_ID { get; set; }
+            [SqlParameter(Name = "stSettingKey")]
+            public string SettingKey { get; set; }
+            [SqlParameter(Name = "stSettingValue")]
+            public string SettingValue { get; set; }
+            [SqlParameter(Name = "stDesktopImageUrl")]
+            public string DesktopImageUrl { get; set; }
+            [SqlParameter(Name = "stMobileImageUrl")]
+            public string MobileImageUrl { get; set; }
+            [SqlParameter(Name = "inIsActive")]
+            public bool IsActive { get; set; }
+        }
+
+        [SqlProcedure(Name = SpName.Delete_Website_Setting)]
+        public class SP_Delete_Website_Setting
+        {
+            [SqlParameter(Name = "inReturnValue", IsOutput = true)]
+            public int ReturnValue { get; set; }
+            [SqlParameter(Name = "inAdminID")]
+            public int Admin_ID { get; set; }
+            [SqlParameter(Name = "inSettingId")]
+            public int Setting_ID { get; set; }
+        }
+
     }
 }
