@@ -91,6 +91,8 @@ namespace Leo_Libas.Model
             public string ProductDetailsJson { get; set; }
             [SqlParameter(Name = "stCategoryIdsJson")]
             public string CategoryIdsJson { get; set; }
+            [SqlParameter(Name = "stImagesJson")]
+            public string ImagesJson { get; set; }
         }
 
         [SqlProcedure(Name = SpName.Delete_Saree)]

@@ -8,11 +8,13 @@ namespace Leo_Libas.Core.Manager
     {
         private readonly IDataManager _dataManager;
         private readonly IAppLogger _logger;
+        private readonly IHelperService _helperService;
 
-        public HomeSectionManager(IDataManager dataManager, IAppLogger logger)
+        public HomeSectionManager(IDataManager dataManager, IAppLogger logger, IHelperService helperService)
         {
             _dataManager = dataManager;
             _logger = logger;
+            _helperService = helperService;
         }
 
         public async Task<List<HomeSectionModel>> Get_Home_Section_List(int Admin_ID)
@@ -37,7 +39,7 @@ namespace Leo_Libas.Core.Manager
             int ReturnValue = 0;
             try
             {
-                string sectionKey = Common.Slugify(model.SectionName);
+                string sectionKey = _helperService.Slugify(model.SectionName);
                 model.SectionKey = sectionKey;
                 SP_Add_Update_Home_Section sp = new SP_Add_Update_Home_Section
                 {

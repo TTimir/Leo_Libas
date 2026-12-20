@@ -2,14 +2,15 @@
   <p-table #datatable [value]="sareesList" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
            [currentPageReportTemplate]="'Showing {first} to {last} of {totalRecords} entries'"
            [first]="first" styleClass="crm-table crm-table--striped" [paginatorDropdownAppendTo]="'body'"
-           [rowsPerPageOptions]="[10, 20, 50, 100]" [globalFilterFields]="['Product_Name', 'Product_Code', 'Price', 'Slug_Name', 'Short_Description', 'Description', 'DisplayPrice', 'Status']">
+           [rowsPerPageOptions]="[10, 20, 50, 100]" [globalFilterFields]="['Product_Name', 'Product_Code', 'Category_Names', 'Price', 'Slug_Name', 'Short_Description', 'Description', 'DisplayPrice', 'Status']">
     <ng-template pTemplate="caption">
       <div class="d-flex justify-content-between align-items-center flex-wrap">
         <div>
           <h4 class="mb-3 mb-md-0">Sarees</h4>
         </div>
         <div class="d-flex align-items-center flex-wrap text-nowrap gap-2">
-          <p-select [options]="statusFilterOptions" optionLabel="label" optionValue="value" [(ngModel)]="PageData.selectedStatus" placeholder="Status" (onChange)="onStatusFilterChange()" style="min-width: 140px"></p-select>
+          <p-multiselect [options]="categoryOptions" optionLabel="label" optionValue="value" [(ngModel)]="PageData.selectedCategories" placeholder="Category" [filter]="true" filterBy="label" [showClear]="true" (onChange)="onFilterChange()" (onClear)="onFilterChange()" style="min-width: 220px"></p-multiselect>
+          <p-select [options]="statusFilterOptions" optionLabel="label" optionValue="value" [(ngModel)]="PageData.selectedStatus" placeholder="Status" (onChange)="onFilterChange()" style="min-width: 140px"></p-select>
           <div class="search-form">
             <input pInputText type="text" class="form-control" placeholder="Search..." (input)="datatable.filterGlobal($event.target.value, 'contains')" />
           </div>
@@ -27,9 +28,9 @@
           Product Code
           <p-sortIcon field="Product_Code" />
         </th>
-        <th pSortableColumn="Price">
-          Price
-          <p-sortIcon field="Price" />
+        <th pSortableColumn="Category_Names">
+          Category
+          <p-sortIcon field="Category_Names" />
         </th>
         <th pSortableColumn="Short_Description">
           Short Description
@@ -38,6 +39,10 @@
         <th pSortableColumn="Description">
           Description
           <p-sortIcon field="Description" />
+        </th>
+        <th pSortableColumn="Price">
+          Price
+          <p-sortIcon field="Price" />
         </th>
         <th pSortableColumn="DisplayPrice">
           Display Price
@@ -63,9 +68,10 @@
       <tr>
         <td>{{ element.Product_Name }}</td>
         <td>{{ element.Product_Code }}</td>
-        <td>{{ element.Price }}</td>
+        <td>{{ element.Category_Names || '-' }}</td>
         <td>{{ truncateText(element.Short_Description) }}</td>
         <td>{{ truncateText(element.Description) }}</td>
+        <td>{{ element.Price }}</td>
         <td>{{ element.DisplayPrice }}</td>
         <td>{{ element.CreatedAt | formatDate }}</td>
         <td>{{ element.UpdatedAt | formatDate }}</td>
@@ -86,11 +92,11 @@
     <ng-template pTemplate="emptymessage">
       @if (!isLoadingData) {
         <tr>
-          <td colspan="10" class="table-empty-cell">No Data</td>
+          <td colspan="11" class="table-empty-cell">No Data</td>
         </tr>
       }@else{
         <tr>
-          <td colspan="10" class="text-center p-5">
+          <td colspan="11" class="text-center p-5">
             <img src="assets/images/loader-svg.svg" alt="Loading..." class="table-loader" />
           </td>
         </tr>
@@ -98,7 +104,7 @@
     </ng-template>
   </p-table>
 
-  <p-dialog [(visible)]="dialogVisible" [modal]="true" [dismissableMask]="false" [style]="{ width: '850px' }" [header]="isEditMode ? 'Edit Saree' : 'Add Saree'" (onHide)="resetSareeForm()">
+  <p-dialog [(visible)]="dialogVisible" [modal]="true" [dismissableMask]="false" [closable]="!isSaving" [style]="{ width: '850px' }" [header]="isEditMode ? 'Edit Saree' : 'Add Saree'" (onHide)="resetSareeForm()">
     <p-steps [model]="steps" [activeIndex]="currentStep" [readonly]="true" class="mb-2"></p-steps>
     <hr class="my-3" />
 
@@ -181,6 +187,57 @@
         </div>
       }
 
+      @if (currentStep === 2) {
+        <p class="text-muted mb-3">Add up to {{ maxImages }} images (max 5MB each). The first image is used as the primary image — use the arrows to reorder.</p>
+        <div class="mb-3" formArrayName="ImageForm">
+          <p-fileupload #imageUpload name="images[]" [customUpload]="true" [multiple]="true" [accept]="allowedImageExtensions" [maxFileSize]="5242880"
+                        [style.pointer-events]="isSaving ? 'none' : 'auto'" [style.opacity]="isSaving ? '0.6' : '1'"
+                        (onSelect)="onPreviewImage($event)">
+            <ng-template #header let-files let-chooseCallback="chooseCallback" let-clearCallback="clearCallback" let-uploadCallback="uploadCallback">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 w-100">
+                <div class="d-flex gap-2">
+                  <p-button (onClick)="chooseCallback()" icon="pi pi-images" [rounded]="true" [outlined]="true" [disabled]="ImageForm.length >= maxImages || isSaving" />
+                  <p-button (onClick)="clearImageUpload()" icon="pi pi-times" [rounded]="true" [outlined]="true" severity="danger" [disabled]="isSaving" />
+                </div>
+                <span class="text-muted">{{ ImageForm.length }}/{{ maxImages }} images</span>
+              </div>
+            </ng-template>
+            <ng-template #file></ng-template>
+            <ng-template #empty>
+              <div class="d-flex flex-column align-items-center justify-content-center p-4">
+                <i class="pi pi-cloud-upload text-4xl text-muted-color"></i>
+                <p class="mt-3 mb-0 text-muted">Drag and drop files to here to upload.</p>
+              </div>
+            </ng-template>
+          </p-fileupload>
+          @if (ImageForm.length > 0) {
+            <div class="d-flex flex-wrap gap-3 mt-3">
+              @for (imageCtrl of ImageForm.controls; track $index; let i = $index) {
+                <div class="border rounded p-2 text-center" style="width: 140px" [formGroupName]="i">
+                  <div class="position-relative">
+                    <img [src]="getImageSrc(imageCtrl.value)" [alt]="'Product image ' + (i + 1)" class="img-fluid rounded" style="width: 116px; height: 116px; object-fit: cover" />
+                    @if (i === 0) {
+                      <span class="badge bg-primary position-absolute top-0 start-0 m-1">Primary</span>
+                    }
+                  </div>
+                  <div class="d-flex justify-content-center gap-1 mt-2">
+                    <button type="button" class="btn btn-secondary btn-icon btn-sm" title="Move left" [disabled]="i === 0 || isSaving" (click)="moveProductImage(i, -1)">
+                      <i class="pi pi-angle-left"></i>
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-icon btn-sm" title="Move right" [disabled]="$last || isSaving" (click)="moveProductImage(i, 1)">
+                      <i class="pi pi-angle-right"></i>
+                    </button>
+                    <button type="button" class="btn btn-danger btn-icon btn-sm" title="Remove" [disabled]="isSaving" (click)="removeProductImage(i)">
+                      <i class="pi pi-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
     </form>
     </div>
 
@@ -188,15 +245,15 @@
       <div class="d-flex gap-2 justify-content-between w-100">
         <div>
           @if (currentStep > 0) {
-            <button pButton type="button" label="Back" icon="pi pi-arrow-left" class="btn btn-secondary" (click)="prevStep()"></button>
+            <button pButton type="button" label="Back" icon="pi pi-arrow-left" class="btn btn-secondary" [disabled]="isSaving" (click)="prevStep()"></button>
           }
         </div>
         <div class="d-flex gap-2">
-          <button pButton type="button" label="Cancel" severity="danger" class="btn btn-cancel" (click)="dialogVisible = false; resetSareeForm()"></button>
+          <button pButton type="button" label="Cancel" severity="danger" class="btn btn-cancel" [disabled]="isSaving" (click)="dialogVisible = false; resetSareeForm()"></button>
           @if (currentStep < steps.length - 1) {
-            <button pButton type="button" label="Next" icon="pi pi-arrow-right" iconPos="right" class="btn btn-primary" (click)="nextStep()"></button>
+            <button pButton type="button" label="Next" icon="pi pi-arrow-right" iconPos="right" class="btn btn-primary" [disabled]="isSaving" (click)="nextStep()"></button>
           } @else {
-            <button pButton type="button" label="Save" class="btn btn-primary" (click)="saveSareeData()"></button>
+            <button pButton type="button" label="Save" class="btn btn-primary" [icon]="isSaving ? 'pi pi-spin pi-spinner' : ''" [disabled]="isSaving" (click)="saveSareeData()"></button>
           }
         </div>
       </div>

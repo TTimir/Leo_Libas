@@ -1,4 +1,4 @@
-﻿namespace Leo_Libas.Models
+namespace Leo_Libas.Models
 {
     public class CommonModel
     {
@@ -17,6 +17,22 @@
             NoFileUploaded_1000 = -1000,
             FileSizeExceeded_1001 = -1001,
             InvalidFileExtension_1002 = -1002
+        }
+
+        public enum UploadType
+        {
+            Image_1 = 1,
+            Document_2 = 2,
+            Excel_3 = 3,
+            Csv_4 = 4,
+        }
+
+        public class UpsertImageModel
+        {
+            public string FileName { get; set; }
+            public UploadType UploadType { get; set; }
+            public string Base64 { get; set; }
+            public long FileSize { get; set; }
         }
     }
 }

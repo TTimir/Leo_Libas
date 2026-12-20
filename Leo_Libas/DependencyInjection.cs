@@ -64,6 +64,7 @@ namespace Leo_Libas.Extensions
         {
             services.AddSingleton<IDataManager, DataManager>();
             services.AddSingleton<ICommon, Common>();
+            services.AddSingleton<IHelperService, HelperService>();
             services.AddSingleton<IAppLogger, AppLogger>();
         }
 

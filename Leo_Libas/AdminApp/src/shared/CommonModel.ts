@@ -62,6 +62,13 @@ export enum ActiveStatus {
   IsActive = 1
 }
 
+export enum UploadType {
+  Image_1 = 1,
+  Document_2 = 2,
+  Excel_3 = 3,
+  Csv_4 = 4
+}
+
 export enum InvalidErrorCode {
   NoFileUploaded = -1,
   FileSizeExceeded = -1101,

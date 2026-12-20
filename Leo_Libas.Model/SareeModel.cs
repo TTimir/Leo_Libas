@@ -1,4 +1,6 @@
-﻿namespace Leo_Libas.Model
+using static Leo_Libas.Models.CommonModel;
+
+namespace Leo_Libas.Model
 {
     public class SareeModel
     {
@@ -16,6 +18,7 @@
         public string ProductDetails { get; set; }
         public string Category_IDs { get; set; }
         public string Category_Names { get; set; }
+        public string Images { get; set; }
     }
 
     public class SareeAddModel
@@ -30,6 +33,8 @@
         public string DisplayPrice { get; set; }
         public int Status { get; set; }
         public string ProductDetails { get; set; }
+        public string? ImagesJson { get; set; }
+        public List<UpsertImageModel> Images { get; set; } = new List<UpsertImageModel>();
         public List<int> Category_IDs { get; set; } = new List<int>();
     }
 

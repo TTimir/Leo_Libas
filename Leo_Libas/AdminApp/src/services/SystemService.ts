@@ -102,6 +102,109 @@ class DataHelper{
         });
     }
 
+    ReadUploadFile(file: File, allowedExtensions: string[] = []): Promise<{ base64: string; fileSize: number } | null> {
+        return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+                const result = reader.result as string;
+                if (result && result.startsWith('data:')) {
+                    if (allowedExtensions.length > 0 && !this.isAllowedFileContent(result, allowedExtensions)) {
+                        console.error(`ReadUploadFile: ${file.name} content does not match allowed file types. Allowed: ${allowedExtensions.join(', ')}`);
+                        resolve(null);
+                        return;
+                    }
+                    resolve({
+                        base64: result,
+                        fileSize: file.size
+                    });
+                } else {
+                    console.error('ReadImageFile: Invalid result format', result);
+                    resolve(null);
+                }
+            };
+            reader.onerror = (error) => {
+                console.error('ReadImageFile: FileReader error', error);
+                resolve(null);
+            };
+            reader.onabort = () => {
+                console.error('ReadImageFile: FileReader aborted');
+                resolve(null);
+            };
+            try {
+                reader.readAsDataURL(file);
+            } catch (error) {
+                console.error('ReadImageFile: Exception during readAsDataURL', error);
+                resolve(null);
+            }
+        });
+    }
+
+    private isAllowedFileContent(dataUrl: string, allowedExtensions: string[]): boolean {
+        const base64 = dataUrl.substring(dataUrl.indexOf(',') + 1);
+        const headerBytes = this.decodeBase64Header(base64, 18);
+        if (!headerBytes) return false;
+        return allowedExtensions.some(ext => this.matchesExtensionSignature(ext.toLowerCase(), headerBytes));
+    }
+
+    private decodeBase64Header(base64: string, byteCount: number): Uint8Array | null {
+        const charsNeeded = Math.ceil(byteCount / 3) * 4;
+        try {
+            const binary = atob(base64.substring(0, charsNeeded));
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return bytes;
+        } catch {
+            return null;
+        }
+    }
+
+    private matchesExtensionSignature(extension: string, bytes: Uint8Array): boolean {
+        switch (extension) {
+            case '.png':
+                return this.startsWithBytes(bytes, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+            case '.jpg':
+            case '.jpeg':
+                return this.startsWithBytes(bytes, [0xFF, 0xD8, 0xFF]);
+            case '.gif':
+                return this.startsWithBytes(bytes, [0x47, 0x49, 0x46, 0x38]);
+            case '.bmp':
+                return this.startsWithBytes(bytes, [0x42, 0x4D]);
+            case '.webp':
+                return this.startsWithBytes(bytes, [0x52, 0x49, 0x46, 0x46]) &&
+                    bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
+            case '.pdf':
+                return this.startsWithBytes(bytes, [0x25, 0x50, 0x44, 0x46]);
+            case '.zip':
+                return this.startsWithBytes(bytes, [0x50, 0x4B, 0x03, 0x04]) ||
+                    this.startsWithBytes(bytes, [0x50, 0x4B, 0x05, 0x06]) ||
+                    this.startsWithBytes(bytes, [0x50, 0x4B, 0x07, 0x08]);
+            case '.svg': {
+                const text = this.bytesToString(bytes).trimStart();
+                return text.startsWith('<');
+            }
+            case '.json': {
+                const text = this.bytesToString(bytes).trimStart();
+                return text.startsWith('{') || text.startsWith('[');
+            }
+            case '.txt':
+            case '.csv':
+                return !/[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(this.bytesToString(bytes));
+            default:
+                return true;
+        }
+    }
+
+    private startsWithBytes(bytes: Uint8Array, signature: number[]): boolean {
+        if (bytes.length < signature.length) return false;
+        return signature.every((b, i) => bytes[i] === b);
+    }
+
+    private bytesToString(bytes: Uint8Array): string {
+        return String.fromCharCode(...Array.from(bytes));
+    }
+
     async ExecuteApi<T>(...args: any[]): Promise<T | null>{
         let action = args[0];
         let postData = args[1];
